@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>杖劍傳說：副本收益比較器</title>
+<style>
+  :root { color-scheme: dark; --bg:#10151d; --card:#19212d; --line:#314158; --text:#edf3fb; --muted:#9cadc2; --accent:#6bb7ff; --good:#61d69c; --bad:#ff8585; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft JhengHei",sans-serif; }
+  main { max-width:1000px; margin:0 auto; padding:28px 18px 40px; }
+  h1 { margin:0 0 8px; font-size:1.65rem; }
+  h2 { font-size:1.1rem; margin:0 0 14px; }
+  p { color:var(--muted); line-height:1.6; }
+  .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin:18px 0; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px; }
+  .fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+  label { display:block; color:var(--muted); font-size:.88rem; }
+  input { width:100%; margin-top:6px; border:1px solid var(--line); border-radius:7px; padding:9px; font:inherit; color:var(--text); background:#0e141d; }
+  .result { border-left:4px solid var(--accent); margin-top:16px; }
+  .numbers { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+  .metric { background:#111924; border-radius:8px; padding:14px; }
+  .metric span { display:block; color:var(--muted); font-size:.82rem; }
+  .metric strong { display:block; margin-top:5px; font-size:1.25rem; }
+  .winner { color:var(--good); }
+  .formula { margin:14px 0 0; padding:12px; border-radius:8px; background:#111924; color:var(--muted); line-height:1.7; white-space:pre-line; }
+  button { cursor:pointer; padding:10px 16px; border:0; border-radius:8px; background:var(--accent); color:#07111f; font-weight:700; font:inherit; }
+  @media (max-width:680px) { .grid,.numbers,.fields { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>杖劍傳說：副本收益比較器</h1>
+  <p>以「期望值」比較新副本煉獄與天空之城。價格請填寫每 10 個材料的晨星價格；機率以百分比填寫。</p>
+
+  <section class="card">
+    <h2>市場與拆解規則</h2>
+    <div class="fields">
+      <label>紅碎片價格（晨星／10 片）<input id="redPrice" type="number" min="0" step="0.01" value="216"></label>
+      <label>神鑄石價格（晨星／10 個）<input id="stonePrice" type="number" min="0" step="0.01" value="45"></label>
+      <label>一紅碎片可拆神鑄石<input id="redToStone" type="number" min="0" step="0.01" value="3"></label>
+      <label>一神印碎片可拆神鑄石<input id="sealToStone" type="number" min="0" step="0.01" value="10"></label>
+      <label>紅裝可拆紅碎片數<input id="redArmorShards" type="number" min="0" step="1" value="50"></label>
+      <label>神印裝可拆神印碎片數<input id="sealArmorShards" type="number" min="0" step="1" value="50"></label>
+    </div>
+  </section>
+
+  <div class="grid">
+    <section class="card">
+      <h2>新副本煉獄掉落</h2>
+      <div class="fields">
+        <label>紅碎片掉落機率（%）<input id="newRedChance" type="number" min="0" max="100" step="0.01" value="97.2"></label>
+        <label>每次紅碎片數量<input id="newRedCount" type="number" min="0" step="0.01" value="10"></label>
+        <label>紅裝掉落機率（%）<input id="newArmorChance" type="number" min="0" max="100" step="0.01" value="2.8"></label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>天空之城掉落</h2>
+      <div class="fields">
+        <label>神印碎片掉落機率（%）<input id="skySealChance" type="number" min="0" max="100" step="0.01" value="96.4"></label>
+        <label>每次神印碎片數量<input id="skySealCount" type="number" min="0" step="0.01" value="3"></label>
+        <label>神印裝掉落機率（%）<input id="skySealArmorChance" type="number" min="0" max="100" step="0.01" value="1.6"></label>
+        <label>紅裝掉落機率（%）<input id="skyRedArmorChance" type="number" min="0" max="100" step="0.01" value="2"></label>
+      </div>
+    </section>
+  </div>
+
+  <button id="calc">重新計算</button>
+
+  <section class="card result">
+    <h2>結果</h2>
+    <div class="numbers">
+      <div class="metric"><span>新副本煉獄期望值</span><strong id="newValue">—</strong></div>
+      <div class="metric"><span>天空之城期望值</span><strong id="skyValue">—</strong></div>
+      <div class="metric"><span>建議</span><strong id="advice">—</strong></div>
+    </div>
+    <div id="formula" class="formula"></div>
+  </section>
+</main>
+<script>
+  const ids = ['redPrice','stonePrice','redToStone','sealToStone','redArmorShards','sealArmorShards','newRedChance','newRedCount','newArmorChance','skySealChance','skySealCount','skySealArmorChance','skyRedArmorChance'];
+  const v = id => Math.max(0, Number(document.getElementById(id).value) || 0);
+  const n = x => x.toLocaleString('zh-Hant-HK', {maximumFractionDigits:2, minimumFractionDigits:2});
+
+  function calculate() {
+    const redPrice = v('redPrice'), stonePrice = v('stonePrice');
+    const redUnit = redPrice / 10;
+    const stoneUnit = stonePrice / 10;
+    const sealUnit = v('sealToStone') * stoneUnit;
+    const redArmor = v('redArmorShards') * redUnit;
+    const sealArmor = v('sealArmorShards') * sealUnit;
+
+    const newRed = v('newRedChance') / 100 * v('newRedCount') * redUnit;
+    const newArmor = v('newArmorChance') / 100 * redArmor;
+    const newTotal = newRed + newArmor;
+
+    const skySeal = v('skySealChance') / 100 * v('skySealCount') * sealUnit;
+    const skySealArmor = v('skySealArmorChance') / 100 * sealArmor;
+    const skyRedArmor = v('skyRedArmorChance') / 100 * redArmor;
+    const skyTotal = skySeal + skySealArmor + skyRedArmor;
+    const diff = Math.abs(newTotal - skyTotal);
+    const winner = newTotal > skyTotal ? '打新副本煉獄' : skyTotal > newTotal ? '打天空之城' : '兩邊打和';
+    const advantage = Math.min(newTotal, skyTotal) > 0 ? diff / Math.min(newTotal, skyTotal) * 100 : 0;
+
+    document.getElementById('newValue').textContent = n(newTotal) + ' 晨星／次';
+    document.getElementById('skyValue').textContent = n(skyTotal) + ' 晨星／次';
+    const advice = document.getElementById('advice');
+    advice.textContent = winner;
+    advice.className = winner === '兩邊打和' ? '' : 'winner';
+    document.getElementById('formula').textContent =
+`新副本：紅碎 ${n(newRed)} + 紅裝 ${n(newArmor)} = ${n(newTotal)}
+天空之城：神印碎 ${n(skySeal)} + 神印裝 ${n(skySealArmor)} + 紅裝 ${n(skyRedArmor)} = ${n(skyTotal)}
+差額：${n(diff)} 晨星／次；勝方領先約 ${n(advantage)}%
+
+神鑄石打和價：${n((newTotal - skyRedArmor) / ((v('skySealChance') / 100 * v('skySealCount') * v('sealToStone') / 10) + (v('skySealArmorChance') / 100 * v('sealArmorShards') * v('sealToStone') / 10)))} 晨星／10 個
+（紅裝價值按直接賣紅碎計算；紅碎拆神鑄石只有在自用時才應另行考慮。）`;
+  }
+  document.getElementById('calc').addEventListener('click', calculate);
+  ids.forEach(id => document.getElementById(id).addEventListener('input', calculate));
+  calculate();
+</script>
+</body>
+</html>
