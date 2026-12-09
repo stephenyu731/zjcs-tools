@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>杖劍傳說・副本圖鑑</title>
+<style>
+:root{
+  --bg:#0b0e13;--panel:#12161d;--panel2:#171c25;--line:#232a36;--line2:#2e3746;
+  --txt:#e9edf4;--dim:#8d98ab;--acc:#5aa9ff;--acc2:#7ee0b0;--warn:#ffc861;--danger:#ff8080;
+  --r:14px;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--txt);
+  font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--acc);text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+
+/* layout */
+.app{display:grid;grid-template-columns:286px 1fr;grid-template-rows:auto 1fr;height:100vh;
+  grid-template-areas:"top top" "side main"}
+.top{grid-area:top;display:flex;gap:14px;align-items:center;padding:12px 18px;border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg,#11161f,#0d1117);position:relative;z-index:5}
+.brand{font-size:16px;font-weight:700;letter-spacing:.4px;white-space:nowrap}
+.brand span{color:var(--acc)}
+.home{font-size:12.5px;color:var(--dim);white-space:nowrap;padding:5px 10px;border-radius:9px;border:1px solid var(--line2)}
+.home:hover{color:var(--acc);border-color:var(--acc)}
+.search{position:relative;flex:1;max-width:560px}
+.search input{width:100%;padding:10px 36px 10px 14px;border-radius:11px;border:1px solid var(--line2);
+  background:#0a0d12;color:var(--txt);font-size:14.5px;outline:none}
+.search input:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(90,169,255,.14)}
+.search .x{position:absolute;right:8px;top:50%;transform:translateY(-50%);color:var(--dim);padding:4px 8px;border-radius:8px}
+.search .x:hover{background:#1b2230;color:#fff}
+.hint{color:var(--dim);font-size:12px;white-space:nowrap}
+.hint kbd{background:#1a2029;border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;padding:0 5px;font-size:11px}
+
+.side{grid-area:side;border-right:1px solid var(--line);overflow-y:auto;padding:10px 8px 40px;background:#0c1016}
+.grp{margin:12px 6px 6px;color:#6f7b8f;font-size:11.5px;letter-spacing:1.2px;text-transform:uppercase}
+.item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 10px;border-radius:9px;
+  color:#c7d0de;font-size:13.5px;cursor:pointer}
+.item:hover{background:#151b25;color:#fff}
+.item.on{background:linear-gradient(90deg,rgba(90,169,255,.22),rgba(90,169,255,.05));color:#fff;
+  box-shadow:inset 2px 0 0 var(--acc)}
+.item .cnt{color:#66748a;font-size:11.5px}
+.badge{font-size:10.5px;padding:1px 6px;border-radius:6px;background:#1b2230;color:#8fa0b8;border:1px solid var(--line2)}
+
+.main{grid-area:main;overflow-y:auto;padding:22px 26px 70px}
+.wrap{max-width:1060px;margin:0 auto}
+
+/* home */
+.hero h1{margin:0 0 6px;font-size:23px}
+.hero p{margin:0;color:var(--dim)}
+.stats{display:flex;gap:12px;flex-wrap:wrap;margin:18px 0 8px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 16px;min-width:118px}
+.stat b{display:block;font-size:22px;color:#fff}
+.stat span{color:var(--dim);font-size:12px}
+.regions{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:12px;margin-top:16px}
+.rcard{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;cursor:pointer}
+.rcard:hover{border-color:var(--line2);background:var(--panel2)}
+.rcard h3{margin:0 0 8px;font-size:15px}
+.rcard .d{color:var(--dim);font-size:12.5px;line-height:1.9}
+.rcard .d i{font-style:normal;color:#b9c6d8}
+
+/* search results */
+.sr-h{color:var(--dim);margin:4px 0 14px;font-size:13px}
+.sr-group{margin:18px 0 8px;font-size:12.5px;color:#6f7b8f;letter-spacing:1px}
+.row{display:flex;gap:10px;align-items:baseline;padding:9px 12px;border:1px solid var(--line);border-radius:10px;
+  margin-bottom:7px;background:var(--panel);cursor:pointer}
+.row:hover{border-color:var(--acc);background:var(--panel2)}
+.row .nm{font-weight:600;color:#dce8f8;min-width:120px}
+.row .lo{color:var(--dim);font-size:12.5px}
+mark{background:rgba(90,169,255,.28);color:#fff;border-radius:3px;padding:0 2px}
+
+/* dungeon detail */
+.dh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px}
+.dh h1{margin:0;font-size:22px}
+.dh .tag{font-size:11.5px;padding:2px 9px;border-radius:999px;border:1px solid var(--line2);color:#9fb0c6;background:#141a23}
+.dh .nav{margin-left:auto;display:flex;gap:6px}
+.ghost{font-size:12.5px;padding:5px 11px;border-radius:9px;border:1px solid var(--line2);color:#a9b7ca}
+.ghost:hover{border-color:var(--acc);color:var(--acc)}
+.sub{color:var(--dim);font-size:12.5px;margin:2px 0 16px}
+
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:13px;
+  border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel)}
+th,td{padding:8px 10px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{background:#161c25;color:#8fa0b8;font-weight:500;font-size:12px;position:sticky;top:0}
+tr:last-child td{border-bottom:0}
+td.room{width:96px;color:var(--warn);font-weight:600;white-space:nowrap;background:#12171f}
+td.empty{color:#3f4859}
+td.empty.c{font-style:italic}
+.chip{display:inline-flex;align-items:center;gap:4px;background:#18212e;border:1px solid #263346;border-radius:8px;
+  padding:2px 8px;margin:1px 3px 1px 0;color:#d2e6ff;font-size:12.5px;cursor:pointer}
+.chip:hover{border-color:var(--acc);background:#1b2837}
+.chip em{font-style:normal;color:var(--acc2);font-size:11.5px}
+.note{color:var(--dim);font-size:12.5px;margin:10px 0 0;padding-left:12px;border-left:2px solid var(--line2)}
+.imgbox{margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:10px}
+.imgbox img{width:100%;display:block;border-radius:9px;cursor:zoom-in}
+.imgbox .cap{color:var(--dim);font-size:12px;margin:8px 2px 2px}
+
+/* monster page */
+.mgrid{display:grid;gap:8px;margin-top:12px}
+.mrow{display:flex;gap:12px;align-items:center;padding:11px 14px;border:1px solid var(--line);border-radius:11px;
+  background:var(--panel);cursor:pointer}
+.mrow:hover{border-color:var(--acc)}
+.mrow b{min-width:170px}
+.mrow span{color:var(--dim);font-size:12.5px}
+
+/* lightbox */
+#lb{position:fixed;inset:0;background:rgba(3,5,8,.94);display:none;z-index:99;padding:20px;overflow:auto}
+#lb.on{display:block}
+#lb img{max-width:100%;margin:0 auto;display:block;border-radius:8px}
+#lb .close{position:fixed;top:14px;right:18px;font-size:13px;color:#cfd8e5;border:1px solid #34404f;
+  background:#141a22;padding:6px 12px;border-radius:9px}
+
+.empty-state{color:var(--dim);text-align:center;padding:60px 10px}
+@media (max-width:820px){
+  .app{grid-template-columns:1fr;grid-template-rows:auto auto 1fr;
+    grid-template-areas:"top" "side" "main";height:auto;min-height:100vh}
+  .side{display:flex;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px;gap:6px}
+  .side .grp{display:none}
+  .item{white-space:nowrap;padding:6px 12px;background:#12171f;border:1px solid var(--line)}
+  .main{padding:16px 14px 60px}
+}
+</style>
+<script src="data.js"></script>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <div class="brand">杖劍<span>副本圖鑑</span></div>
+    <a class="home" href="../../index.html">← 首頁</a>
+    <div class="search">
+      <input id="q" placeholder="搜怪物 / 副本 / 國度…（例如 霜骨龍、多瓦、將軍陵）" autocomplete="off" spellcheck="false">
+      <button class="x" id="clear" title="清除">✕</button>
+    </div>
+    <div class="hint"><kbd>/</kbd> 搜尋　<kbd>Esc</kbd> 清除</div>
+  </div>
+
+  <aside class="side" id="side"></aside>
+  <main class="main"><div class="wrap" id="view"></div></main>
+</div>
+
+<div id="lb"><button class="close" onclick="document.getElementById('lb').classList.remove('on')">關閉 Esc</button><img alt=""></div>
+
+<script>
+
+const $ = s => document.querySelector(s);
+const view = $('#view'), side = $('#side'), qEl = $('#q');
+const esc = s => String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const NAME2SLUG = {}; DATA.dungeons.forEach(d=>NAME2SLUG[d.name]=d.slug);
+const MONSTERS = Object.keys(DATA.index).sort((a,b)=>a.localeCompare(b,'zh-Hant'));
+
+/* ---------- 側欄 ---------- */
+function buildSide(){
+  const byRegion = {};
+  DATA.dungeons.forEach(d=>{(byRegion[d.region] ||= []).push(d)});
+  let h = `<div class="item" data-go="home"><span>◈ 總覽 / 反查表</span></div>`;
+  for(const r of Object.keys(byRegion)){
+    h += `<div class="grp">${esc(r)}</div>`;
+    for(const d of byRegion[r]){
+      h += `<div class="item" data-go="d/${d.slug}" data-name="${esc(d.name)}" data-region="${esc(r)}">
+              <span>${esc(d.name)}</span><span class="cnt">${d.rooms.length?d.rooms.length+' 房':''}</span></div>`;
+    }
+  }
+  side.innerHTML = h;
+  side.onclick = e => { const it = e.target.closest('.item'); if(!it) return; location.hash = '#/'+it.dataset.go; };
+}
+
+/* ---------- 首頁 ---------- */
+function homeView(){
+  const byRegion = {};
+  DATA.dungeons.forEach(d=>{(byRegion[d.region] ||= []).push(d)});
+  let regions = '';
+  for(const r of Object.keys(byRegion)){
+    regions += `<div class="rcard" data-r="${esc(r)}"><h3>${esc(r)}</h3><div class="d">
+      ${byRegion[r].map(d=>`<i data-go="d/${d.slug}">${esc(d.name)}</i>`).join('・')}</div></div>`;
+  }
+  const list = MONSTERS.map(m=>{
+    const locs = DATA.index[m];
+    const uniq = [...new Map(locs.map(l=>[l[0]+l[2], l])).values()];
+    return `<div class="mrow" data-go="m/${encodeURIComponent(m)}">
+      <b>${esc(m)}</b><span>${uniq.map(l=>esc(l[0])+'・'+esc(l[2])).join('　')}</span></div>`;
+  }).join('');
+  view.innerHTML = `
+    <div class="hero">
+      <h1>杖劍傳說・副本怪物分布</h1>
+      <p>每個副本「每一間房」會出什麼小怪、各幾隻。資料來源：17173 杖劍攻略站怪物分布圖（S1–S5＋永霜聖堂，普通難度）。</p>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>${DATA.dungeons.length}</b><span>副本</span></div>
+      <div class="stat"><b>${MONSTERS.length}</b><span>怪物</span></div>
+      <div class="stat"><b>${DATA.dungeons.reduce((a,d)=>a+d.rooms.length,0)}</b><span>房間</span></div>
+    </div>
+    <div class="regions">${regions}</div>
+    <h2 style="font-size:16px;margin:26px 0 0">怪物 → 副本 反查表</h2>
+    <p class="sub">點任一列看詳細位置。</p>
+    <div class="mgrid">${list}</div>`;
+}
+
+/* ---------- 副本頁 ---------- */
+function chips(mobs){
+  if(!mobs || !mobs.length) return '<span class="empty">—</span>';
+  return mobs.map(o=>`<span class="chip" data-go="m/${encodeURIComponent(o.m)}">${esc(o.m)}<em>×${o.c}</em></span>`).join('');
+}
+function dungeonView(slug){
+  const d = DATA.dungeons.find(x=>x.slug===slug);
+  if(!d){ view.innerHTML = `<div class="empty-state">找不到副本</div>`; return; }
+  const i = DATA.dungeons.indexOf(d);
+  const prev = DATA.dungeons[i-1], next = DATA.dungeons[i+1];
+  let rows;
+  if(d.rooms.length){
+    rows = d.rooms.map(r=>`<tr><td class="room">${esc(r[0])}</td><td>${chips(r[1])}</td></tr>`).join('');
+  } else {
+    rows = `<tr><td colspan="2" class="empty" style="padding:22px;text-align:center">逐房資料整理中，先看下方原圖</td></tr>`;
+  }
+  const total = d.rooms.reduce((a,r)=>a+r[1].length,0);
+  view.innerHTML = `
+    <div class="dh">
+      <h1>${esc(d.name)}</h1><span class="tag">${esc(d.region)}</span>
+      <div class="nav">
+        ${prev?`<button class="ghost" data-go="d/${prev.slug}">‹ ${esc(prev.name)}</button>`:''}
+        ${next?`<button class="ghost" data-go="d/${next.slug}">${esc(next.name)} ›</button>`:''}
+      </div>
+    </div>
+    <div class="sub">${d.rooms.length?d.rooms.length+' 間房・'+total+' 種怪物紀錄｜':''}房號＝A/B/C/D 或 左N·右N·中N｜×N＝該房同種小怪合計（同房多格相加）｜精確位置看下方原圖</div>
+    <table><thead><tr><th style="width:110px">房號</th><th>出現小怪</th></tr></thead><tbody>${rows}</tbody></table>
+    ${d.note?`<p class="note">${esc(d.note)}</p>`:''}
+    ${d.img?`<div class="imgbox"><img src="${d.img}" alt="${esc(d.name)}怪物分布圖"><div class="cap">原圖（點圖放大）— 圖上格子就是每間房的四個位置</div></div>`:''}`;
+}
+
+/* ---------- 怪物頁 ---------- */
+function monsterView(name){
+  const locs = DATA.index[name];
+  if(!locs){ view.innerHTML = `<div class="empty-state">沒有這隻怪物的紀錄</div>`; return; }
+  const uniq = [...new Map(locs.map(l=>[l[0]+l[2], l])).values()];
+  view.innerHTML = `
+    <div class="dh"><h1>${esc(name)}</h1><span class="tag">${uniq.length} 個位置</span></div>
+    <div class="sub">點任一列跳到該副本的房間表。</div>
+    <div class="mgrid">${uniq.map(l=>`<div class="mrow" data-go="d/${NAME2SLUG[l[0]]}">
+      <b>${esc(l[0])}</b><span>${esc(l[1])}・房號 ${esc(l[2])}</span></div>`).join('')}</div>`;
+}
+
+/* ---------- 搜尋 ---------- */
+function mark(s,q){
+  if(!q) return esc(s);
+  const i = s.toLowerCase().indexOf(q.toLowerCase());
+  if(i<0) return esc(s);
+  return esc(s.slice(0,i))+'<mark>'+esc(s.slice(i,i+q.length))+'</mark>'+esc(s.slice(i+q.length));
+}
+function searchView(q){
+  const ql = q.toLowerCase();
+  const mHits = MONSTERS.filter(m=>m.toLowerCase().includes(ql));
+  const dtxt = d => (d.name+' '+d.region+' '+d.rooms.map(r=>r[0]+' '+(r[1]||[]).map(o=>o.m).join(' ')).join(' ')).toLowerCase();
+  const dHits = DATA.dungeons.filter(d=>dtxt(d).includes(ql));
+  let h = `<div class="sr-h">「${esc(q)}」：怪物 <b>${mHits.length}</b> 筆、副本 <b>${dHits.length}</b> 個</div>`;
+  if(mHits.length){
+    h += `<div class="sr-group">怪物</div>`;
+    h += mHits.slice(0,40).map(m=>{
+      const locs=[...new Map(DATA.index[m].map(l=>[l[0]+l[2],l])).values()];
+      return `<div class="row" data-go="m/${encodeURIComponent(m)}"><span class="nm">${mark(m,q)}</span>
+        <span class="lo">${locs.map(l=>esc(l[0])+'・'+esc(l[2])).join('　')}</span></div>`;
+    }).join('');
+  }
+  if(dHits.length){
+    h += `<div class="sr-group">副本</div>`;
+    h += dHits.map(d=>`<div class="row" data-go="d/${d.slug}"><span class="nm">${mark(d.name,q)}</span>
+      <span class="lo">${esc(d.region)}・${d.rooms.length?d.rooms.length+' 房':'資料整理中'}</span></div>`).join('');
+  }
+  if(!mHits.length && !dHits.length) h += `<div class="empty-state">查無資料，換個關鍵字試試（可搜：怪物名、副本名、國度）</div>`;
+  view.innerHTML = h;
+}
+
+/* ---------- 路由 ---------- */
+function route(){
+  const q = qEl.value.trim();
+  if(q){ searchView(q); return; }
+  const h = decodeURIComponent(location.hash.replace(/^#\/?/,''));
+  const [kind, arg] = h.split('/');
+  document.querySelectorAll('.item').forEach(el=>el.classList.toggle('on', el.dataset.go===h));
+  if(kind==='d' && arg) dungeonView(arg);
+  else if(kind==='m' && arg) monsterView(arg);
+  else homeView();
+  $('.main').scrollTop = 0;
+}
+side.addEventListener('click', e=>{});
+view.addEventListener('click', e=>{
+  const el = e.target.closest('[data-go]'); if(!el) return;
+  if(el.tagName==='IMG') return;
+  location.hash = '#/'+el.dataset.go;
+});
+view.addEventListener('click', e=>{
+  if(e.target.tagName==='IMG' && e.target.closest('.imgbox')){
+    const lb=$('#lb'); lb.querySelector('img').src=e.target.src; lb.classList.add('on');
+  }
+});
+$('#lb').onclick = e => { if(e.target.tagName!=='IMG') $('#lb').classList.remove('on'); };
+qEl.addEventListener('input', route);
+$('#clear').onclick = ()=>{ qEl.value=''; route(); qEl.focus(); };
+document.addEventListener('keydown', e=>{
+  if(e.key==='/' && document.activeElement!==qEl){ e.preventDefault(); qEl.focus(); }
+  if(e.key==='Escape'){ if($('#lb').classList.contains('on')) $('#lb').classList.remove('on');
+    else { qEl.value=''; qEl.blur(); route(); } }
+});
+window.addEventListener('hashchange', route);
+
+buildSide(); route();
+</script>
+</body>
+</html>

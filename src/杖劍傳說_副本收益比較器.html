@@ -8,6 +8,8 @@
   :root { color-scheme: dark; --bg:#10151d; --card:#19212d; --line:#314158; --text:#edf3fb; --muted:#9cadc2; --accent:#6bb7ff; --good:#61d69c; --bad:#ff8585; }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft JhengHei",sans-serif; }
+  .home { display:inline-block; margin-bottom:16px; color:var(--muted); text-decoration:none; font-size:.85rem; border:1px solid var(--line); border-radius:7px; padding:5px 11px; }
+  .home:hover { color:var(--accent); border-color:var(--accent); }
   main { max-width:1000px; margin:0 auto; padding:28px 18px 40px; }
   h1 { margin:0 0 8px; font-size:1.65rem; }
   h2 { font-size:1.1rem; margin:0 0 14px; }
@@ -30,6 +32,7 @@
 </head>
 <body>
 <main>
+  <a class="home" href="../index.html">← 回首頁</a>
   <h1>杖劍傳說：副本收益比較器</h1>
   <p>以「期望值」比較新副本煉獄與天空之城。價格請填寫每 10 個材料的晨星價格；機率以百分比填寫。</p>
 
